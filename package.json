@@ -1,0 +1,16 @@
+{
+  "name": "zameen-style-realestate-backend",
+  "version": "2.0.0",
+  "description": "Full Zameen.com-style Real Estate Backend with Google/Facebook Auth, Multi-Photo Ads, Filters, Dealer Leads & Super Admin Panel",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "patch": "node patch_all_pages.js"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.21.2",
+    "jsonwebtoken": "^9.0.2",
+    "sql.js": "^1.11.0"
+  }
+}

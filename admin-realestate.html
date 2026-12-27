@@ -1,0 +1,1037 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title> Admin Panel</title>
+  <style>
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif; background:#f4f6f8; color:#141414; }
+    .login-box { max-width:380px; margin:90px auto; background:#fff; padding:30px; border-radius:12px; border-top:4px solid #33a137; box-shadow:0 12px 30px rgba(0,0,0,0.08); }
+    .login-box h1 { font-size:22px; margin-bottom:16px; }
+    .field { margin-bottom:12px; }
+    .field label { display:block; font-size:12.5px; font-weight:700; margin-bottom:4px; }
+    .field input { width:100%; padding:10px; border:1px solid #cfd3d7; border-radius:6px; }
+    .btn { background:#33a137; color:#fff; border:none; padding:9px 14px; border-radius:6px; font-weight:700; cursor:pointer; font-size:13px; }
+    .btn-dark { background:#141414; }
+    .btn-red { background:#d32f2f; }
+    .btn-sm { padding:5px 9px; font-size:11.5px; }
+    .topbar { background:#141414; color:#fff; padding:14px 24px; display:flex; align-items:center; justify-content:space-between; }
+    .wrap { max-width:1220px; margin:24px auto; padding:0 18px 60px; }
+    .stats { display:grid; grid-template-columns:repeat(5,1fr); gap:14px; margin-bottom:22px; }
+    .stat { background:#fff; padding:16px; border-radius:8px; border-top:3px solid #33a137; box-shadow:0 2px 8px rgba(0,0,0,0.05); }
+    .stat span { font-size:11.5px; color:#666; text-transform:uppercase; font-weight:700; }
+    .stat strong { display:block; font-size:26px; margin-top:4px; }
+    .card { background:#fff; padding:20px; border-radius:10px; margin-bottom:22px; box-shadow:0 2px 10px rgba(0,0,0,0.05); }
+    .card h2 { font-size:17px; margin-bottom:14px; padding-bottom:8px; border-bottom:1px solid #eee; }
+    table { width:100%; border-collapse:collapse; font-size:13px; }
+    th, td { text-align:left; padding:10px 8px; border-bottom:1px solid #eee; }
+    th { color:#555; font-size:12px; text-transform:uppercase; }
+    .thumb { width:64px; height:44px; object-fit:cover; border-radius:4px; }
+    @media (max-width:800px) { .stats { grid-template-columns:repeat(2,1fr); } }
+
+    .form-grid { display:grid; grid-template-columns:repeat(3,1fr); gap:12px; }
+    .form-grid .full { grid-column:1 / -1; }
+    .field select, .field textarea { width:100%; padding:9px 10px; border:1px solid #cfd3d7; border-radius:6px; font-family:inherit; font-size:13.5px; background:#fff; }
+    .thumbs { display:flex; gap:8px; flex-wrap:wrap; margin-top:8px; }
+    .thumbs img { width:70px; height:50px; object-fit:cover; border-radius:5px; border:1px solid #ddd; }
+    @media (max-width:800px) { .form-grid { grid-template-columns:1fr; } }
+  </style>
+</head>
+<body>
+  <div class="login-box" id="loginView">
+    <h1>Zameen Super Admin</h1>
+    <form id="loginForm">
+      <div class="field"><label>Admin Email</label><input type="email" id="aEmail" value="admin@realestate.pk" /></div>
+      <div class="field"><label>Password</label><input type="password" id="aPass" value="admin123" /></div>
+      <button type="submit" class="btn" style="width:100%;">Sign In</button>
+    </form>
+  </div>
+
+  <div id="dashView" style="display:none;">
+    <header class="topbar">
+      <strong> Realestateclassifiedkhi Admin </strong>
+      <div style="display:flex;gap:10px;">
+        <a href="index.html" class="btn" style="text-decoration:none;">Open Website</a>
+        <button class="btn btn-red" onclick="logout()">Logout</button>
+      </div>
+    </header>
+    <div class="wrap">
+      <div class="stats">
+        <div class="stat"><span>Total Listings</span><strong id="sTotal">0</strong></div>
+        <div class="stat"><span>Active Live</span><strong id="sActive">0</strong></div>
+        <div class="stat"><span>Pending</span><strong id="sPending">0</strong></div>
+        <div class="stat"><span>Dealers / Users</span><strong id="sUsers">0</strong></div>
+        <div class="stat"><span>Buyer Leads</span><strong id="sLeads">0</strong></div>
+      </div>
+
+      <div class="card">
+        <h2 id="adFormTitle">+ Post New Property Ad (Admin Direct Publish)</h2>
+        <form id="adminAdForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label>Area</label>
+              <select id="adArea">
+                <option value="Defence">Defence (DHA)</option>
+                <option value="Clifton">Clifton</option>
+                <option value="DHA City">DHA City</option>
+                <option value="Bahria Town">Bahria Town Karachi</option>
+                <option value="PECHS">PECHS</option>
+                <option value="Bahadurabad">Bahadurabad</option>
+                <option value="Gulshan">Gulshan-e-Iqbal</option>
+                <option value="Johar">Gulistan-e-Johar</option>
+                <option value="Scheme 33">Scheme 33</option>
+                <option value="Nazimabad">Nazimabad</option>
+                <option value="North Nazimabad">North Nazimabad</option>
+                <option value="Federal B Area">Federal B Area (FB Area)</option>
+                <option value="Karachi Admin Society">Karachi Admin Society (KAECHS)</option>
+                <option value="BMCHS">BMCHS (Bihar Muslim Society)</option>
+                <option value="SMCHS">SMCHS (Sindhi Muslim Society)</option>
+                <option value="MACHS">MACHS (Muhammad Ali Society)</option>
+                <option value="KCHS">KCHS</option>
+                <option value="DMCHS">DMCHS (Delhi Mercantile Society)</option>
+                <option value="CP & Berar Society">CP & Berar Society</option>
+                <option value="Adamjee Nagar">Adamjee Nagar</option>
+                <option value="Kokan Society">Kokan Society</option>
+                <option value="Al-Hamra Society">Al-Hamra Society</option>
+                <option value="Banglore Town">Banglore Town</option>
+                <option value="Overseas Society">Overseas Coop Housing Society</option>
+                <option value="KDA Scheme 1">KDA Scheme 1</option>
+                <option value="KDA Scheme 1-A">KDA Scheme 1-A</option>
+                <option value="Tariq Road">Tariq Road</option>
+                <option value="Shaheed-e-Millat">Shaheed-e-Millat Road</option>
+                <option value="Hill Park">Hill Park</option>
+                <option value="Tipu Sultan Road">Tipu Sultan Road</option>
+                <option value="Shahrah-e-Faisal">Shahrah-e-Faisal</option>
+                <option value="Shahrah-e-Quaideen">Shahrah-e-Quaideen</option>
+                <option value="Khalid Bin Waleed Road">Khalid Bin Waleed Road</option>
+                <option value="Karsaz">Karsaz</option>
+                <option value="Navy Housing Scheme">Navy Housing Scheme (NHS)</option>
+                <option value="Falcon Complex">Falcon Complex</option>
+                <option value="Nursery">Nursery</option>
+                <option value="Dhoraji">Dhoraji</option>
+                <option value="Sharfabad">Sharfabad</option>
+                <option value="Baloch Colony">Baloch Colony</option>
+                <option value="Baloch Colony Society">Baloch Colony Society</option>
+                <option value="Gulshan-e-Jamal">Gulshan-e-Jamal</option>
+                <option value="Dalmia">Dalmia / Shanti Nagar</option>
+                <option value="University Road">University Road</option>
+                <option value="Abul Hasan Isphahani Road">Abul Hasan Isphahani Road</option>
+                <option value="Saadi Town">Saadi Town</option>
+                <option value="Saadi Garden">Saadi Garden</option>
+                <option value="Gulzar-e-Hijri">Gulzar-e-Hijri</option>
+                <option value="Kaneez Fatima Society">Kaneez Fatima Society</option>
+                <option value="Punjabi Saudagaran">Punjabi Saudagaran</option>
+                <option value="Sachal Goth">Sachal Goth</option>
+                <option value="Pehlwan Goth">Pehlwan Goth</option>
+                <option value="Mosamiyat">Mosamiyat</option>
+                <option value="North Karachi">North Karachi</option>
+                <option value="New Karachi">New Karachi</option>
+                <option value="Gulshan-e-Maymar">Gulshan-e-Maymar</option>
+                <option value="Surjani Town">Surjani Town</option>
+                <option value="Taiser Town">Taiser Town</option>
+                <option value="Ahsanabad">Ahsanabad</option>
+                <option value="Buffer Zone">Buffer Zone</option>
+                <option value="Shadman Town">Shadman Town</option>
+                <option value="Sakhi Hassan">Sakhi Hassan</option>
+                <option value="Naya Nazimabad">Naya Nazimabad</option>
+                <option value="Gulberg">Gulberg</option>
+                <option value="Ancholi">Ancholi</option>
+                <option value="Azizabad">Azizabad</option>
+                <option value="Karimabad">Karimabad</option>
+                <option value="Ayesha Manzil">Ayesha Manzil</option>
+                <option value="Sohrab Goth">Sohrab Goth</option>
+                <option value="Liaquatabad">Liaquatabad</option>
+                <option value="Paposh Nagar">Paposh Nagar</option>
+                <option value="Gulbahar">Gulbahar (Golimar)</option>
+                <option value="Rizvia Society">Rizvia Society</option>
+                <option value="PIB Colony">PIB Colony</option>
+                <option value="Jamshed Road">Jamshed Road</option>
+                <option value="Martin Quarters">Martin Quarters</option>
+                <option value="Teen Hatti">Teen Hatti</option>
+                <option value="Lasbela">Lasbela</option>
+                <option value="Patel Para">Patel Para</option>
+                <option value="Soldier Bazar">Soldier Bazar</option>
+                <option value="Garden">Garden East & West</option>
+                <option value="Numaish">Numaish / MA Jinnah Road</option>
+                <option value="Saddar">Saddar</option>
+                <option value="Burns Road">Burns Road</option>
+                <option value="Civil Lines">Civil Lines</option>
+                <option value="Bath Island">Bath Island</option>
+                <option value="Frere Town">Frere Town</option>
+                <option value="Gizri">Gizri</option>
+                <option value="Delhi Colony">Delhi Colony</option>
+                <option value="Punjab Colony">Punjab Colony</option>
+                <option value="Boat Basin">Boat Basin</option>
+                <option value="I.I. Chundrigar Road">I.I. Chundrigar Road</option>
+                <option value="Bolton Market">Bolton Market / Jodia Bazar</option>
+                <option value="Kharadar">Kharadar</option>
+                <option value="Mithadar">Mithadar</option>
+                <option value="Ranchore Line">Ranchore Line</option>
+                <option value="Lyari">Lyari</option>
+                <option value="Kemari">Kemari</option>
+                <option value="Hawksbay">Hawksbay / Mauripur</option>
+                <option value="Shershah">Shershah</option>
+                <option value="SITE Area">SITE Area</option>
+                <option value="Metroville">Metroville</option>
+                <option value="Orangi Town">Orangi Town</option>
+                <option value="Baldia Town">Baldia Town</option>
+                <option value="Manghopir">Manghopir</option>
+                <option value="Gadap Town">Gadap Town</option>
+                <option value="Malir">Malir</option>
+                <option value="Malir Cantt">Malir Cantt</option>
+                <option value="Saudabad">Saudabad</option>
+                <option value="Khokhrapar">Khokhrapar</option>
+                <option value="Model Colony">Model Colony</option>
+                <option value="Shah Faisal Colony">Shah Faisal Colony</option>
+                <option value="Airport">Airport / Star Gate</option>
+                <option value="Quaidabad">Quaidabad</option>
+                <option value="Korangi">Korangi</option>
+                <option value="Korangi Industrial Area">Korangi Industrial Area</option>
+                <option value="Mehran Town">Mehran Town</option>
+                <option value="Landhi">Landhi</option>
+                <option value="Shah Latif Town">Shah Latif Town</option>
+                <option value="Gulshan-e-Hadeed">Gulshan-e-Hadeed</option>
+                <option value="Bin Qasim">Bin Qasim / Steel Town</option>
+                <option value="Port Qasim">Port Qasim</option>
+                <option value="Ibrahim Hyderi">Ibrahim Hyderi</option>
+                <option value="Qayyumabad">Qayyumabad</option>
+                <option value="Defence View">Defence View</option>
+                <option value="Mehmoodabad">Mehmoodabad</option>
+                <option value="Akhtar Colony">Akhtar Colony</option>
+                <option value="Manzoor Colony">Manzoor Colony</option>
+                <option value="Azam Basti">Azam Basti</option>
+                <option value="Askari">Askari (1 to 5)</option>
+                <option value="Super Highway">Super Highway (M-9)</option>
+                <option value="ASF City">ASF City Karachi</option>
+                <option value="Commander City">Commander City</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select id="adCat">
+                <option value="Apartment">Apartment</option>
+                <option value="Banglows">Banglows</option>
+                <option value="Plots">Plots</option>
+                <option value="Portion">Portion</option>
+                <option value="Commercial for Sale">Commercial for Sale</option>
+                <option value="Flats">Flats</option>
+                <option value="Shops">Shops</option>
+                <option value="Offices">Offices</option>
+                <option value="Mezzanine">Mezzanine</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Purpose</label>
+              <select id="adPurpose">
+                <option value="For Sale">For Sale</option>
+                <option value="For Rent">For Rent</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label>Property Title</label>
+              <input type="text" id="adTitle" placeholder="e.g. 3 Bed Luxury Apartment in DHA Phase 6" />
+            </div>
+            <div class="field">
+              <label>Price (PKR)</label>
+              <input type="text" id="adPrice" placeholder="e.g. 2.5 Crore or 85,000/mo" />
+            </div>
+            <div class="field">
+              <label>Exact Phase / Block / Location</label>
+              <input type="text" id="adLoc" placeholder="e.g. DHA Phase 6, Bukhari" />
+            </div>
+            <div class="field">
+              <label>WhatsApp / Phone Number</label>
+              <input type="text" id="adPhone" placeholder="e.g. 03442756945" />
+            </div>
+            <div class="field">
+              <label>Area Size</label>
+              <input type="text" id="adSize" placeholder="e.g. 500 or 2000" />
+            </div>
+            <div class="field">
+              <label>Size Unit</label>
+              <select id="adUnit">
+                <option>Sq. Yd.</option>
+                <option>Sq. Ft.</option>
+                <option>Marla</option>
+                <option>Kanal</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Featured Badge</label>
+              <select id="adBadge">
+                <option value="">Standard</option>
+                <option value="HOT">HOT</option>
+                <option value="SUPER HOT">SUPER HOT</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Bedrooms</label>
+              <select id="adBeds"><option value="">N/A</option><option>Studio</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+            </div>
+            <div class="field">
+              <label>Bathrooms</label>
+              <select id="adBaths"><option value="">N/A</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select>
+            </div>
+            <div class="field">
+              <label>Upload Photos from PC (Up to 6)</label>
+              <input type="file" id="adPhotos" accept="image/*" multiple />
+            </div>
+            <div class="field full">
+              <label>Paste Image URL(s) (Copy Image Address — 1 per line or comma separated)</label>
+              <textarea id="adImageUrls" rows="2" placeholder="https://example.com/photo1.jpg"></textarea>
+            </div>
+            <div class="field full">
+              <div class="thumbs" id="adThumbs"></div>
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>Paste Video Link (YouTube, Facebook, Instagram Reel, or MP4 URL)</label>
+              <input type="text" id="adVideoUrl" placeholder="https://www.facebook.com/reel/... or https://www.instagram.com/reel/... or YouTube link" />
+            </div>
+            <div class="field">
+              <label>OR Upload Video File (MP4 / WebM)</label>
+              <input type="file" id="adVideoFile" accept="video/*" />
+              <small id="adVideoStatus" style="color:#2e7d32;font-weight:600;display:block;margin-top:4px;"></small>
+            </div>
+            <div class="field full">
+              <label>Description</label>
+              <textarea id="adDesc" rows="2" placeholder="Property details, demand, floor, parking..."></textarea>
+            </div>
+          </div>
+          <button type="submit" id="adSubmitBtn" class="btn" style="padding:11px 22px;font-size:14px;">Publish Property Ad Now</button>
+          <button type="button" id="adCancelEditBtn" class="btn btn-dark" style="display:none;margin-left:8px;padding:11px 18px;font-size:14px;" onclick="cancelAdminEdit()">Cancel Edit</button>
+          <span id="adMsg" style="margin-left:12px;font-size:13px;font-weight:700;color:#2e7d32;"></span>
+        </form>
+      </div>
+
+      <div class="card" style="border-top: 4px solid #f59e0b;">
+        <h2>★ Sponsored Display Ads Manager (Add / Delete)</h2>
+        <form id="sponsoredForm" novalidate style="margin-bottom: 18px;">
+          <div class="form-grid">
+            <div class="field">
+              <label>Area</label>
+              <select id="spArea"></select>
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select id="spCat">
+                <option value="All">All</option>
+                <option value="Bungalow">Bungalow</option>
+                <option value="Plot">Plot</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Portion">Portion</option>
+                <option value="Commercial for Sale">Commercial for Sale</option>
+                <option value="Office">Office</option>
+                <option value="Shop">Shop</option>
+                <option value="Mezzanine">Mezzanine</option>
+                <option value="Requirement">Requirement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Upload Banner Image from PC</label>
+              <input type="file" id="spFile" accept="image/*" />
+            </div>
+            <div class="field full">
+              <label>OR Paste Image Path / URL (e.g. images/ad1.jpg or https://...)</label>
+              <input type="text" id="spUrl" placeholder="images/ad1.jpg" />
+            </div>
+          </div>
+          <div class="thumbs" id="spPreview" style="margin-bottom: 10px;"></div>
+          <button type="submit" class="btn" style="background:#f59e0b;color:#141414;padding:10px 20px;font-size:14px;">+ Add Sponsored Ad</button>
+          <span id="spMsg" style="margin-left:12px;font-size:13px;font-weight:700;color:#2e7d32;"></span>
+        </form>
+
+        <table>
+          <thead><tr><th>Banner</th><th>Area</th><th>Category</th><th>Image Path</th><th>Action</th></tr></thead>
+          <tbody id="sponsoredBody"><tr><td colspan="5">Loading...</td></tr></tbody>
+        </table>
+      </div>
+
+      <div class="card" style="border-top: 4px solid #0284c7;">
+        <h2 id="djFormTitle">📋 WhatsApp / Facebook Copy-Paste Ads Manager (data.js)</h2>
+                <div style="background:#f0f9ff;border:1.5px dashed #0284c7;padding:14px;border-radius:8px;margin-bottom:16px;">
+          <strong style="display:block;margin-bottom:6px;color:#0369a1;">📂 Bulk Import WhatsApp Chat (.txt) — Purane Ads Safe Rahenge!</strong>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;">
+            <input type="file" id="waTxtFile" accept=".txt" />
+            <button type="button" class="btn" style="background:#0284c7;" onclick="importWhatsAppTxt()">⚡ Upload &amp; Merge into data.js</button>
+            <button type="button" class="btn" style="background:#16a34a;" onclick="refixAllDataJsAreas()">🔄 Auto-Fix All Areas &amp; Categories</button>
+            <span id="waImportMsg" style="font-size:13px;font-weight:700;color:#2e7d32;"></span>
+          </div>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-top:12px;padding-top:12px;border-top:1px dashed #93c5fd;">
+            <strong style="width:100%;color:#1d4ed8;font-size:13.5px;">📘 Bulk Import Facebook Group (.csv) — Text + Photos Permanent Save!</strong>
+            <input type="file" id="fbCsvFile" accept=".csv" />
+            <button type="button" class="btn" style="background:#1877f2;" onclick="importFacebookCsv()">📘 Upload FB CSV &amp; Save Photos</button>
+            <span id="fbImportMsg" style="font-size:13px;font-weight:700;color:#2e7d32;"></span>
+          </div>
+        </div>
+
+        <form id="dataJsForm" novalidate style="margin-bottom: 18px;">
+          <div class="form-grid">
+            <div class="field full">
+              <label>Quick Copy-Paste Box (WhatsApp ya Facebook ka ad yahan paste karein &rarr; Auto-Fill dabayein)</label>
+              <textarea id="djRawPaste" rows="3" placeholder="WhatsApp / Facebook post ka text yahan paste karein..."></textarea>
+              <button type="button" class="btn btn-dark btn-sm" style="margin-top:6px;" onclick="autoFillFromPaste()">⚡ Auto-Fill Fields from Paste</button>
+            </div>
+            <div class="field">
+              <label>Area</label>
+              <select id="djArea"></select>
+            </div>
+            <div class="field">
+              <label>Category</label>
+              <select id="djCat">
+                <option value="Plot">Plot</option>
+                <option value="Bungalow">Bungalow</option>
+                <option value="Apartment">Apartment</option>
+                <option value="Portion">Portion</option>
+                <option value="Commercial for Sale">Commercial for Sale</option>
+                <option value="Office">Office</option>
+                <option value="Shop">Shop</option>
+                <option value="Mezzanine">Mezzanine</option>
+                <option value="Requirement">Requirement</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Purpose</label>
+              <select id="djPurpose">
+                <option value="Sale">Sale</option>
+                <option value="Rent">Rent</option>
+                <option value="Required">Required</option>
+              </select>
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>Title</label>
+              <input type="text" id="djTitle" placeholder="e.g. 500 Yards Bungalow for Sale DHA Phase 6" />
+            </div>
+            <div class="field">
+              <label>Date (M/D/YY)</label>
+              <input type="text" id="djDate" placeholder="e.g. 12/27/26 (khali chhorein = Aaj ki date)" />
+            </div>
+            <div class="field">
+              <label>Location</label>
+              <input type="text" id="djLoc" placeholder="e.g. Defence, Karachi" />
+            </div>
+            <div class="field">
+              <label>Size</label>
+              <input type="text" id="djSize" placeholder="e.g. 500 YARDS" />
+            </div>
+            <div class="field">
+              <label>Price / Demand</label>
+              <input type="text" id="djPrice" placeholder="e.g. Demand 12.5 Crore or Demand on Call" />
+            </div>
+            <div class="field">
+              <label>Contact Number</label>
+              <input type="text" id="djContact" placeholder="e.g. 0323-3385541" />
+            </div>
+            <div class="field" style="grid-column:span 2;">
+              <label>Details</label>
+              <textarea id="djDetails" rows="2" placeholder="Ad ki poori details..."></textarea>
+            </div>
+          </div>
+          <button type="submit" id="djSubmitBtn" class="btn" style="background:#0284c7;padding:10px 20px;font-size:14px;">+ Add to data.js</button>
+          <button type="button" id="djCancelBtn" class="btn btn-dark" style="display:none;margin-left:8px;padding:10px 16px;font-size:14px;" onclick="cancelDataJsEdit()">Cancel Edit</button>
+          <span id="djMsg" style="margin-left:12px;font-size:13px;font-weight:700;color:#2e7d32;"></span>
+        </form>
+
+        <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:12px;padding-top:12px;border-top:1px solid #eee;">
+          <input type="search" id="djSearch" placeholder="Search data.js ads (title, number, details)..." style="flex:1;min-width:200px;padding:8px 10px;border:1px solid #cfd3d7;border-radius:6px;" />
+          <select id="djFilterArea" style="padding:8px 10px;border:1px solid #cfd3d7;border-radius:6px;"><option value="all">All Areas</option></select>
+          <button type="button" class="btn btn-dark" onclick="loadDataJsAds(1)">Search</button>
+          <span id="djCountInfo" style="font-size:12.5px;color:#555;font-weight:700;"></span>
+        </div>
+
+        <table>
+          <thead><tr><th>Date</th><th>Title &amp; Details</th><th>Area / Cat</th><th>Price / Size</th><th>Contact</th><th>Actions</th></tr></thead>
+          <tbody id="dataJsBody"><tr><td colspan="6">Loading...</td></tr></tbody>
+        </table>
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-top:12px;">
+          <button type="button" class="btn btn-dark btn-sm" id="djPrevBtn" onclick="changeDataJsPage(-1)">&larr; Prev</button>
+          <span id="djPageInfo" style="font-size:12.5px;font-weight:700;color:#555;"></span>
+          <button type="button" class="btn btn-dark btn-sm" id="djNextBtn" onclick="changeDataJsPage(1)">Next &rarr;</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>All Property Listings (Edit / Approve / Super Hot / Delete)</h2>
+        <table>
+          <thead><tr><th>Photo</th><th>Property</th><th>Area / Category</th><th>Price</th><th>Status / Badge</th><th>Actions</th></tr></thead>
+          <tbody id="adsBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Registered Dealers &amp; Agencies (Verify Badge)</h2>
+        <table>
+          <thead><tr><th>Name</th><th>Agency</th><th>Email</th><th>Login Via</th><th>Verified</th><th>Action</th></tr></thead>
+          <tbody id="usersBody"></tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Recent Buyer Inquiries / Leads</h2>
+        <table>
+          <thead><tr><th>Buyer</th><th>Phone</th><th>Property</th><th>Message</th></tr></thead>
+          <tbody id="leadsBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let token = localStorage.getItem("zm_admin_token") || localStorage.getItem("re_olx_token") || "";
+    let adminAdsCache = {};
+    let editingAdminAdId = null;
+    function esc(s) { return String(s || "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+    async function api(url, opts = {}) {
+      const headers = { "Content-Type": "application/json", ...(opts.headers || {}) };
+      if (token) headers.Authorization = "Bearer " + token;
+      const res = await fetch(url, { ...opts, headers });
+      const data = await res.json();
+      if (!res.ok) throw new Error(data.error || "Failed");
+      return data;
+    }
+
+    document.getElementById("loginForm").onsubmit = async e => {
+      e.preventDefault();
+      try {
+        const res = await api("/api/admin/login", {
+          method: "POST",
+          body: JSON.stringify({ email: document.getElementById("aEmail").value, password: document.getElementById("aPass").value })
+        });
+        token = res.token;
+        localStorage.setItem("zm_admin_token", token);
+        loadOverview();
+      } catch (err) { alert(err.message); }
+    };
+
+    window.logout = () => {
+      localStorage.removeItem("zm_admin_token");
+      token = "";
+      document.getElementById("dashView").style.display = "none";
+      document.getElementById("loginView").style.display = "block";
+    };
+
+    async function loadOverview() {
+      try {
+        const d = await api("/api/admin/overview");
+        document.getElementById("loginView").style.display = "none";
+        document.getElementById("dashView").style.display = "block";
+        document.getElementById("sTotal").textContent = d.stats.total_ads;
+        document.getElementById("sActive").textContent = d.stats.active_ads;
+        document.getElementById("sPending").textContent = d.stats.pending_ads;
+        document.getElementById("sUsers").textContent = d.stats.dealers;
+        document.getElementById("sLeads").textContent = d.stats.inquiries;
+
+        adminAdsCache = {}; d.ads.forEach(a => { adminAdsCache[a.id] = a; });
+        document.getElementById("adsBody").innerHTML = d.ads.map(a => `
+          <tr>
+            <td>${a.image_url ? `<img class="thumb" src="${esc(a.image_url)}" />` : (a.video_url ? `<div style="width:64px;height:44px;background:#141414;color:#fff;border-radius:4px;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;">&#9654; VIDEO</div>` : `-`)}</td>
+            <td><strong>${esc(a.title)}</strong>${a.video_url ? ` <span style="background:#141414;color:#fff;font-size:10px;padding:2px 6px;border-radius:4px;font-weight:700;">VIDEO</span>` : ""}<br><small>${esc(a.agency_name || a.seller_name)}</small></td>
+            <td>${esc(a.area)} &bull; ${esc(a.category)}</td>
+            <td>${a.display_price && a.display_price !== 'Call for Price' ? 'PKR ' + esc(a.display_price) : '-'}</td>
+            <td>${esc(a.status)} ${a.badge ? `<b>[${esc(a.badge)}]</b>` : ""}</td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-dark btn-sm" onclick="editAdminAd(${a.id})">Edit</button>
+              <button class="btn btn-sm" onclick="updAd(${a.id}, 'active', '${esc(a.badge)}')">Approve</button>
+              <button class="btn btn-dark btn-sm" onclick="updAd(${a.id}, '${esc(a.status)}', '${a.badge === 'SUPER HOT' ? '' : 'SUPER HOT'}')">${a.badge === 'SUPER HOT' ? 'Un-Hot' : 'Super Hot'}</button>
+              <button class="btn btn-red btn-sm" onclick="delAd(${a.id})">Delete</button>
+            </td>
+          </tr>
+        `).join("") || "<tr><td colspan='6'>No listings yet.</td></tr>";
+
+        document.getElementById("usersBody").innerHTML = d.users.map(u => `
+          <tr>
+            <td>${esc(u.name)}</td>
+            <td>${esc(u.agency_name || "-")}</td>
+            <td>${esc(u.email)}</td>
+            <td>${esc(u.provider)}</td>
+            <td>${u.is_verified ? "&#10003; Verified" : "Standard"}</td>
+            <td><button class="btn btn-sm" onclick="toggleVerify(${u.id}, ${u.is_verified ? 0 : 1})">${u.is_verified ? "Remove Badge" : "Verify Agency"}</button></td>
+          </tr>
+        `).join("") || "<tr><td colspan='6'>No users yet.</td></tr>";
+
+        document.getElementById("leadsBody").innerHTML = d.inquiries.map(l => `
+          <tr>
+            <td><strong>${esc(l.buyer_name)}</strong></td>
+            <td>${esc(l.buyer_phone)}</td>
+            <td>${esc(l.ad_title)} (${esc(l.area)})</td>
+            <td>${esc(l.message)}</td>
+          </tr>
+        `).join("") || "<tr><td colspan='4'>No inquiries yet.</td></tr>";
+        loadSponsoredAds();
+        window.loadDataJsAds(1);
+      } catch { logout(); }
+    }
+
+    window.updAd = async (id, status, badge) => { await api("/api/admin/ads/" + id, { method: "PATCH", body: JSON.stringify({ status, badge }) }); loadOverview(); };
+    window.delAd = async (id) => { if (!confirm("Delete listing?")) return; await api("/api/admin/ads/" + id, { method: "DELETE" }); loadOverview(); };
+    window.toggleVerify = async (id, val) => { await api("/api/admin/users/" + id + "/verify", { method: "PATCH", body: JSON.stringify({ is_verified: val }) }); loadOverview(); };
+
+
+    let adminImages = [];
+    let adminVideoData = "";
+    let adminVideoName = "";
+
+    function renderAdminThumbs() {
+      const thumbs = document.getElementById("adThumbs");
+      const pasted = String(document.getElementById("adImageUrls").value || "")
+        .split(/[\n,]+/).map(s => s.trim()).filter(u => /^https?:\/\//i.test(u) || u.startsWith("images/"));
+      const all = [...adminImages.map(x => x.data), ...pasted];
+      thumbs.innerHTML = all.map(u => `<img src="${esc(u)}" alt="" />`).join("");
+    }
+
+    document.getElementById("adPhotos").addEventListener("change", async e => {
+      const files = Array.from(e.target.files || []).slice(0, 6);
+      adminImages = [];
+      for (const f of files) {
+        const data = await new Promise(res => { const r = new FileReader(); r.onload = () => res(r.result); r.readAsDataURL(f); });
+        adminImages.push({ name: f.name, data });
+      }
+      renderAdminThumbs();
+    });
+
+    document.getElementById("adImageUrls").addEventListener("input", renderAdminThumbs);
+
+    document.getElementById("adVideoFile").addEventListener("change", e => {
+      const f = (e.target.files || [])[0];
+      const st = document.getElementById("adVideoStatus");
+      if (!f) { st.textContent = ""; return; }
+      st.textContent = "Selected: " + f.name + " (" + (f.size / (1024 * 1024)).toFixed(1) + " MB) — will upload on Publish";
+    });
+
+    window.editAdminAd = (id) => {
+      const a = adminAdsCache[id];
+      if (!a) return;
+      editingAdminAdId = id;
+      document.getElementById("adFormTitle").textContent = "Edit Property Ad #" + id;
+      document.getElementById("adSubmitBtn").textContent = "Save Changes";
+      document.getElementById("adCancelEditBtn").style.display = "inline-block";
+      document.getElementById("adArea").value = a.area || "Defence";
+      document.getElementById("adCat").value = a.category || "Apartment";
+      document.getElementById("adPurpose").value = a.purpose || "For Sale";
+      document.getElementById("adTitle").value = a.title || "";
+      document.getElementById("adPrice").value = (a.price && a.price !== "Call for Price") ? a.price : "";
+      document.getElementById("adLoc").value = a.location_detail || "";
+      document.getElementById("adPhone").value = a.phone || "";
+      document.getElementById("adSize").value = a.size || "";
+      document.getElementById("adUnit").value = a.size_unit || "Sq. Yd.";
+      document.getElementById("adBadge").value = a.badge || "";
+      document.getElementById("adBeds").value = a.bedrooms || "";
+      document.getElementById("adBaths").value = a.bathrooms || "";
+      document.getElementById("adDesc").value = a.description || "";
+      document.getElementById("adVideoUrl").value = a.video_url || "";
+      document.getElementById("adPhotos").value = "";
+      document.getElementById("adVideoFile").value = "";
+      document.getElementById("adVideoStatus").textContent = a.video_url ? ("Current video: " + a.video_url) : "";
+      adminImages = [];
+      adminVideoData = "";
+      adminVideoName = "";
+      const imgs = (a.images && a.images.length) ? a.images : (a.image_url ? [a.image_url] : []);
+      document.getElementById("adImageUrls").value = imgs.filter(u => /^https?:\/\//i.test(u)).join("\n");
+      document.getElementById("adThumbs").innerHTML = imgs.map(u => `<img src="${esc(u)}" alt="" />`).join("");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    };
+
+    window.cancelAdminEdit = () => {
+      editingAdminAdId = null;
+      document.getElementById("adminAdForm").reset();
+      adminImages = [];
+      adminVideoData = "";
+      adminVideoName = "";
+      document.getElementById("adThumbs").innerHTML = "";
+      document.getElementById("adVideoStatus").textContent = "";
+      document.getElementById("adFormTitle").textContent = "+ Post New Property Ad (Admin Direct Publish)";
+      document.getElementById("adSubmitBtn").textContent = "Publish Property Ad Now";
+      document.getElementById("adCancelEditBtn").style.display = "none";
+    };
+
+    document.getElementById("adminAdForm").onsubmit = async e => {
+      e.preventDefault();
+      const msg = document.getElementById("adMsg");
+      const isEdit = Boolean(editingAdminAdId);
+      msg.textContent = isEdit ? "Saving..." : "Publishing...";
+      try {
+        let finalVideoUrl = document.getElementById("adVideoUrl").value.trim();
+        const vidFile = (document.getElementById("adVideoFile").files || [])[0];
+        if (vidFile) {
+          msg.textContent = "Uploading video (" + (vidFile.size / (1024 * 1024)).toFixed(1) + " MB)...";
+          const upRes = await fetch("/api/admin/upload-video?name=" + encodeURIComponent(vidFile.name), {
+            method: "POST",
+            headers: {
+              "Authorization": "Bearer " + token,
+              "Content-Type": vidFile.type || "application/octet-stream"
+            },
+            body: vidFile
+          });
+          const upData = await upRes.json();
+          if (!upRes.ok) throw new Error(upData.error || "Video upload failed (restart server.js!)");
+          finalVideoUrl = upData.video_url;
+        }
+
+        const pastedUrls = String(document.getElementById("adImageUrls").value || "").trim();
+        const payload = {
+          area: document.getElementById("adArea").value,
+          category: document.getElementById("adCat").value,
+          purpose: document.getElementById("adPurpose").value,
+          title: document.getElementById("adTitle").value,
+          price: document.getElementById("adPrice").value,
+          location_detail: document.getElementById("adLoc").value,
+          phone: document.getElementById("adPhone").value,
+          size: document.getElementById("adSize").value,
+          size_unit: document.getElementById("adUnit").value,
+          badge: document.getElementById("adBadge").value,
+          bedrooms: document.getElementById("adBeds").value,
+          bathrooms: document.getElementById("adBaths").value,
+          description: document.getElementById("adDesc").value,
+          video_url: finalVideoUrl
+        };
+        if (adminImages.length || pastedUrls || !isEdit) {
+          payload.images = adminImages;
+          payload.image_urls = pastedUrls;
+        }
+        const saved = await api(isEdit ? "/api/admin/ads/" + editingAdminAdId : "/api/admin/ads", {
+          method: isEdit ? "PUT" : "POST",
+          body: JSON.stringify(payload)
+        });
+        if (finalVideoUrl && !saved.video_url) {
+          alert("Server purana chal raha hai! Terminal mein taskkill /F /IM node.exe aur npm start chala kar dobara try karein.");
+        }
+        cancelAdminEdit();
+        msg.textContent = isEdit ? "Changes saved!" : "Published live!";
+        setTimeout(() => { msg.textContent = ""; }, 3500);
+        loadOverview();
+      } catch (err) {
+        msg.textContent = "";
+        alert(err.message);
+      }
+    };
+
+
+    // ==================== SPONSORED DISPLAY ADS MANAGER ====================
+    let spImageData = "";
+    let spImageName = "";
+
+    function syncSponsoredAreaDropdown() {
+      const src = document.getElementById("adArea");
+      const dst = document.getElementById("spArea");
+      if (src && dst && dst.options.length === 0) {
+        dst.innerHTML = src.innerHTML;
+      }
+    }
+    syncSponsoredAreaDropdown();
+
+    document.getElementById("spFile").addEventListener("change", e => {
+      const f = (e.target.files || [])[0];
+      if (!f) { spImageData = ""; spImageName = ""; document.getElementById("spPreview").innerHTML = ""; return; }
+      const r = new FileReader();
+      r.onload = () => {
+        spImageData = r.result;
+        spImageName = f.name;
+        document.getElementById("spPreview").innerHTML = `<img src="${spImageData}" alt="" style="width:140px;height:75px;object-fit:cover;" />`;
+      };
+      r.readAsDataURL(f);
+    });
+
+    async function loadSponsoredAds() {
+      try {
+        const list = await api("/api/admin/sponsored");
+        document.getElementById("sponsoredBody").innerHTML = list.map(s => `
+          <tr>
+            <td><img class="thumb" src="${esc(s.image)}" style="width:90px;height:52px;" /></td>
+            <td><strong>${esc(s.area)}</strong></td>
+            <td>${esc(s.category)}</td>
+            <td><small>${esc(s.image)}</small></td>
+            <td><button class="btn btn-red btn-sm" onclick="delSponsored(${s.id})">Delete</button></td>
+          </tr>
+        `).join("") || "<tr><td colspan='5'>Abhi koi Admin Sponsored Ad nahi hai.</td></tr>";
+      } catch (e) {
+        document.getElementById("sponsoredBody").innerHTML = "<tr><td colspan='5'>Server restart karein (npm start) taake Sponsored API chal sake.</td></tr>";
+      }
+    }
+
+    window.delSponsored = async (id) => {
+      if (!confirm("Delete this sponsored ad?")) return;
+      await api("/api/admin/sponsored/" + id, { method: "DELETE" });
+      loadSponsoredAds();
+    };
+
+    document.getElementById("sponsoredForm").onsubmit = async e => {
+      e.preventDefault();
+      const msg = document.getElementById("spMsg");
+      msg.textContent = "Adding...";
+      try {
+        await api("/api/admin/sponsored", {
+          method: "POST",
+          body: JSON.stringify({
+            area: document.getElementById("spArea").value,
+            category: document.getElementById("spCat").value,
+            image_data: spImageData,
+            image_name: spImageName,
+            image_url: document.getElementById("spUrl").value.trim()
+          })
+        });
+        document.getElementById("sponsoredForm").reset();
+        spImageData = "";
+        spImageName = "";
+        document.getElementById("spPreview").innerHTML = "";
+        msg.textContent = "Sponsored Ad Added!";
+        setTimeout(() => { msg.textContent = ""; }, 3000);
+        loadSponsoredAds();
+      } catch (err) {
+        msg.textContent = "";
+        alert(err.message);
+      }
+    };
+
+
+    // ==================== DATA.JS (WHATSAPP / FB COPY-PASTE) MANAGER ====================
+    let djPage = 1;
+    let djTotal = 0;
+    const djLimit = 30;
+    let djCache = {};
+    let editingDjIndex = null;
+
+    function syncDataJsAreaDropdowns() {
+      const src = document.getElementById("adArea");
+      const dst = document.getElementById("djArea");
+      const flt = document.getElementById("djFilterArea");
+      if (src && dst && dst.options.length === 0) {
+        dst.innerHTML = src.innerHTML;
+      }
+      if (src && flt && flt.options.length <= 1) {
+        flt.innerHTML = '<option value="all">All Areas</option>' + src.innerHTML;
+      }
+    }
+    syncDataJsAreaDropdowns();
+
+    window.autoFillFromPaste = () => {
+      const raw = String(document.getElementById("djRawPaste").value || "").trim();
+      if (!raw) return alert("Pehle WhatsApp ya Facebook ka ad text box mein paste karein.");
+      const lines = raw.split(/\r?\n/).map(s => s.trim()).filter(Boolean);
+      const firstLine = (lines[0] || "Property Ad").slice(0, 90);
+      const phoneMatch = raw.match(/(?:\+?92|0092|0)[\s.-]*3\d{2}[\s.-]*\d{3,4}[\s.-]*\d{3,4}/);
+      const sizeMatch = raw.match(/\b(\d{2,5}\s*(?:sq\.?\s*y(?:ar)?ds?|yards?|yds?|sq\.?\s*ft|sqft|marla|kanal|gaz))\b/i);
+      const priceMatch = raw.match(/(?:demand|price|rent|rs\.?|pkr)[:\s-]*([^\n,|]{2,35})/i);
+
+      if (!document.getElementById("djTitle").value) document.getElementById("djTitle").value = firstLine;
+      document.getElementById("djDetails").value = lines.join(" | ");
+      if (phoneMatch) document.getElementById("djContact").value = phoneMatch[0].trim();
+      if (sizeMatch) document.getElementById("djSize").value = sizeMatch[1].trim();
+      if (priceMatch) document.getElementById("djPrice").value = priceMatch[1].trim();
+
+      const low = raw.toLowerCase();
+      if (low.includes("rent")) document.getElementById("djPurpose").value = "Rent";
+      else if (low.includes("required") || low.includes("requirement")) document.getElementById("djPurpose").value = "Required";
+      else document.getElementById("djPurpose").value = "Sale";
+
+      if (low.includes("portion")) document.getElementById("djCat").value = "Portion";
+      else if (low.includes("commercial")) document.getElementById("djCat").value = "Commercial for Sale";
+      else if (low.includes("bungalow") || low.includes("banglow") || low.includes("house")) document.getElementById("djCat").value = "Bungalow";
+      else if (low.includes("flat") || low.includes("apartment") || low.includes("penthouse")) document.getElementById("djCat").value = "Apartment";
+      else if (low.includes("office")) document.getElementById("djCat").value = "Office";
+      else if (low.includes("shop") || low.includes("showroom")) document.getElementById("djCat").value = "Shop";
+      else if (low.includes("mezzanine")) document.getElementById("djCat").value = "Mezzanine";
+      else if (low.includes("plot")) document.getElementById("djCat").value = "Plot";
+    };
+
+    function getDataJsTimeAgo(dateStr) {
+      if (!dateStr) return "";
+      const parts = String(dateStr).trim().split("/");
+      if (parts.length !== 3) return "";
+      const month = parseInt(parts[0], 10) - 1;
+      const day = parseInt(parts[1], 10);
+      let year = parseInt(parts[2], 10);
+      if (isNaN(month) || isNaN(day) || isNaN(year)) return "";
+      if (year < 100) year += 2000;
+      const adDate = new Date(year, month, day);
+      const now = new Date();
+      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const diffDays = Math.floor((today - adDate) / (1000 * 60 * 60 * 24));
+      if (diffDays <= 0) return "Posted today";
+      if (diffDays === 1) return "Posted yesterday";
+      if (diffDays < 7) return `Posted ${diffDays} days ago`;
+      if (diffDays < 30) {
+        const weeks = Math.floor(diffDays / 7);
+        return weeks === 1 ? "Posted 1 week ago" : `Posted ${weeks} weeks ago`;
+      }
+      if (diffDays < 365) {
+        const months = Math.floor(diffDays / 30);
+        return months === 1 ? "Posted 1 month ago" : `Posted ${months} months ago`;
+      }
+      const years = Math.floor(diffDays / 365);
+      return years === 1 ? "Posted 1 year ago" : `Posted ${years} years ago`;
+    }
+
+    window.loadDataJsAds = async function(page) {
+      if (page) djPage = page;
+      const q = document.getElementById("djSearch")?.value || "";
+      const area = document.getElementById("djFilterArea")?.value || "all";
+      try {
+        const res = await api(`/api/admin/data-ads?page=${djPage}&limit=${djLimit}&q=${encodeURIComponent(q)}&area=${encodeURIComponent(area)}`);
+        djTotal = res.total;
+        djCache = {};
+        res.items.forEach(it => { djCache[it._index] = it; });
+
+        document.getElementById("djCountInfo").textContent = `Showing ${res.items.length} of ${res.total} (Total in data.js: ${res.total_all})`;
+        const totalPages = Math.max(1, Math.ceil(res.total / djLimit));
+        document.getElementById("djPageInfo").textContent = `Page ${djPage} of ${totalPages}`;
+        document.getElementById("djPrevBtn").disabled = djPage <= 1;
+        document.getElementById("djNextBtn").disabled = djPage >= totalPages;
+
+        document.getElementById("dataJsBody").innerHTML = res.items.map(it => `
+          <tr>
+            <td><strong>${esc(getDataJsTimeAgo(it.date) || "-")}</strong><br><small style="color:#666;">${esc(it.date || "")}</small></td>
+            <td><strong>${esc(it.title)}</strong><br><small style="color:#555;">${esc((it.details || "").slice(0, 110))}${(it.details || "").length > 110 ? "..." : ""}</small></td>
+            <td>${esc(it.area)}<br><small>${esc(it.category)} (${esc(it.purpose)})</small></td>
+            <td>${esc(it.price || "-")}<br><small>${esc(it.size || "-")}</small></td>
+            <td><small>${esc(it.contact || "-")}</small></td>
+            <td style="display:flex;gap:5px;flex-wrap:wrap;">
+              <button class="btn btn-dark btn-sm" onclick="editDataJsAd(${it._index})">Edit</button>
+              <button class="btn btn-red btn-sm" onclick="delDataJsAd(${it._index})">Delete</button>
+            </td>
+          </tr>
+        `).join("") || "<tr><td colspan='6'>Koi ad nahi mila.</td></tr>";
+      } catch (e) {
+        document.getElementById("dataJsBody").innerHTML = "<tr><td colspan='6'>Server restart karein (npm start) taake data.js API chal sake.</td></tr>";
+      }
+    };
+
+    window.changeDataJsPage = (delta) => {
+      const totalPages = Math.max(1, Math.ceil(djTotal / djLimit));
+      const next = djPage + delta;
+      if (next >= 1 && next <= totalPages) window.loadDataJsAds(next);
+    };
+
+    window.editDataJsAd = (idx) => {
+      const it = djCache[idx];
+      if (!it) return;
+      editingDjIndex = idx;
+      document.getElementById("djFormTitle").textContent = "Edit data.js Ad #" + idx;
+      document.getElementById("djSubmitBtn").textContent = "Save Changes to data.js";
+      document.getElementById("djCancelBtn").style.display = "inline-block";
+      document.getElementById("djArea").value = it.area || "Defence";
+      document.getElementById("djCat").value = it.category || "Plot";
+      document.getElementById("djPurpose").value = it.purpose || "Sale";
+      document.getElementById("djTitle").value = it.title || "";
+      document.getElementById("djDate").value = it.date || "";
+      document.getElementById("djLoc").value = it.location || "";
+      document.getElementById("djSize").value = it.size || "";
+      document.getElementById("djPrice").value = it.price || "";
+      document.getElementById("djContact").value = it.contact || "";
+      document.getElementById("djDetails").value = it.details || "";
+      document.getElementById("djFormTitle").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.cancelDataJsEdit = () => {
+      editingDjIndex = null;
+      document.getElementById("dataJsForm").reset();
+      document.getElementById("djFormTitle").textContent = "📋 WhatsApp / Facebook Copy-Paste Ads Manager (data.js)";
+      document.getElementById("djSubmitBtn").textContent = "+ Add to data.js";
+      document.getElementById("djCancelBtn").style.display = "none";
+    };
+
+    window.delDataJsAd = async (idx) => {
+      if (!confirm("Is ad ko data.js se permanently delete karna hai?")) return;
+      await api("/api/admin/data-ads/" + idx, { method: "DELETE" });
+      window.loadDataJsAds(djPage);
+    };
+
+    document.getElementById("djSearch").addEventListener("keydown", e => {
+      if (e.key === "Enter") { e.preventDefault(); window.loadDataJsAds(1); }
+    });
+    document.getElementById("djFilterArea").addEventListener("change", () => window.loadDataJsAds(1));
+
+    document.getElementById("dataJsForm").onsubmit = async e => {
+      e.preventDefault();
+      const msg = document.getElementById("djMsg");
+      const isEdit = editingDjIndex !== null;
+      msg.textContent = isEdit ? "Saving..." : "Adding...";
+      try {
+        const payload = {
+          area: document.getElementById("djArea").value,
+          category: document.getElementById("djCat").value,
+          purpose: document.getElementById("djPurpose").value,
+          title: document.getElementById("djTitle").value,
+          date: document.getElementById("djDate").value,
+          location: document.getElementById("djLoc").value,
+          size: document.getElementById("djSize").value,
+          price: document.getElementById("djPrice").value,
+          contact: document.getElementById("djContact").value,
+          details: document.getElementById("djDetails").value
+        };
+        await api(isEdit ? "/api/admin/data-ads/" + editingDjIndex : "/api/admin/data-ads", {
+          method: isEdit ? "PUT" : "POST",
+          body: JSON.stringify(payload)
+        });
+        cancelDataJsEdit();
+        msg.textContent = isEdit ? "data.js updated!" : "Added to data.js!";
+        setTimeout(() => { msg.textContent = ""; }, 3000);
+        window.loadDataJsAds(isEdit ? djPage : 1);
+      } catch (err) {
+        msg.textContent = "";
+        alert(err.message);
+      }
+    };
+
+
+    window.importWhatsAppTxt = async () => {
+      const inp = document.getElementById("waTxtFile");
+      const msg = document.getElementById("waImportMsg");
+      const f = (inp && inp.files && inp.files[0]) || null;
+      if (!f) return alert("Pehle apni WhatsApp .txt file select karein!");
+      msg.textContent = "Reading & merging...";
+      try {
+        const text = await f.text();
+        const res = await api("/api/admin/import-whatsapp", {
+          method: "POST",
+          body: JSON.stringify({ text })
+        });
+        inp.value = "";
+        msg.textContent = `Done! ${res.added} naye ads add ho gaye (Total ab: ${res.total})`;
+        window.loadDataJsAds(1);
+      } catch (err) {
+        msg.textContent = "";
+        alert(err.message);
+      }
+    };
+
+
+    window.refixAllDataJsAreas = async () => {
+      if (!confirm("Kya aap data.js ke saare ads ke Area aur Category ko unki asli location (Model Colony, North Nazimabad, Gulshan, PECHS, Malir, waghera) ke hisab se auto-fix karna chahte hain?")) return;
+      const msg = document.getElementById("waImportMsg");
+      msg.textContent = "Fixing all areas & categories...";
+      try {
+        const res = await api("/api/admin/refix-data-areas", { method: "POST" });
+        msg.textContent = `Fixed! ${res.fixed} ads ko unke sahi Area/Category mein shift kar diya gaya (Total: ${res.total})`;
+        window.loadDataJsAds(1);
+      } catch (err) {
+        msg.textContent = "";
+        alert(err.message);
+      }
+    };
+
+
+    window.importFacebookCsv = async () => {
+      const inp = document.getElementById("fbCsvFile");
+      const msg = document.getElementById("fbImportMsg");
+      const f = (inp && inp.files && inp.files[0]) || null;
+      if (!f) return alert("Pehle apni Facebook Group ki .csv file select karein!");
+      msg.textContent = "Spam filter aur photos download ho rahi hain (thoda intezar karein)...";
+      try {
+        const csv = await f.text();
+        const res = await api("/api/admin/import-facebook-csv", {
+          method: "POST",
+          body: JSON.stringify({ csv })
+        });
+        inp.value = "";
+        msg.textContent = `Done! ${res.added} clean Karachi ads + ${res.photos_saved} photos save ho gayin (${res.skipped} faltu posts hata di gayin). Total: ${res.total}`;
+        window.loadDataJsAds(1);
+      } catch (err) {
+        msg.textContent = "";
+        alert(err.message);
+      }
+    };
+
+    if (token) loadOverview();
+  </script>
+</body>
+</html>

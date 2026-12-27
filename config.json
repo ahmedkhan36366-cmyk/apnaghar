@@ -1,0 +1,13 @@
+{
+  "PORT": 4000,
+  "JWT_SECRET": "zameen_realestate_secret_2026_change_me",
+  "ADMIN_EMAIL": "admin@realestate.pk",
+  "ADMIN_PASSWORD": "admin123",
+  "OWNER_EMAILS": [
+    "ahmedkhan36366@gmail.com",
+    "admin@realestate.pk"
+  ],
+  "AUTO_APPROVE_ADS": true,
+  "GOOGLE_CLIENT_ID": "",
+  "FACEBOOK_APP_ID": ""
+}
